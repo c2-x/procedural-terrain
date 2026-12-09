@@ -1,0 +1,102 @@
+{
+  "checks": [
+    {
+      "name": "默认高度场几何数量",
+      "passed": true,
+      "detail": "{\"triangles\":73728,\"vertices\":37249,\"minimum\":-25.66168916791857,\"maximum\":30.345944896217922,\"seed\":2406100305,\"dayTime\":9.537007999999995,\"camera\":[112,78,145],\"wireframe\":false,\"waterVisible\":true}"
+    },
+    {
+      "name": "WebGL 画布非空",
+      "passed": true,
+      "detail": ""
+    },
+    {
+      "name": "种子 42 可精确复现",
+      "passed": true,
+      "detail": "5.30540795979007"
+    },
+    {
+      "name": "更换种子改变高度",
+      "passed": true,
+      "detail": "5.30540795979007 -> -5.92991802931775"
+    },
+    {
+      "name": "线框模式生效",
+      "passed": true,
+      "detail": ""
+    },
+    {
+      "name": "水面开关生效",
+      "passed": true,
+      "detail": ""
+    },
+    {
+      "name": "午夜时间状态生效",
+      "passed": true,
+      "detail": ""
+    },
+    {
+      "name": "W 键漫游移动相机",
+      "passed": true,
+      "detail": "46,17.72224602713451,84 -> 42.39676560119355,17.27401572879964,77.42018066304915"
+    },
+    {
+      "name": "相机保持地形上方",
+      "passed": true,
+      "detail": "7.91738426470015 m"
+    },
+    {
+      "name": "R 恢复全景预设",
+      "passed": true,
+      "detail": ""
+    },
+    {
+      "name": "帮助窗口打开",
+      "passed": true,
+      "detail": ""
+    },
+    {
+      "name": "Esc 关闭帮助窗口",
+      "passed": true,
+      "detail": ""
+    },
+    {
+      "name": "PNG 保存画面",
+      "passed": true,
+      "detail": "1010059 bytes"
+    },
+    {
+      "name": "桌面无横向溢出",
+      "passed": true,
+      "detail": "{\"width\":1440,\"viewport\":1440,\"resources\":4}"
+    },
+    {
+      "name": "移动端无横向溢出",
+      "passed": true,
+      "detail": "{\"width\":390,\"viewport\":390}"
+    },
+    {
+      "name": "移动端参数面板可打开",
+      "passed": true,
+      "detail": ""
+    },
+    {
+      "name": "浏览器控制台零错误",
+      "passed": true,
+      "detail": ""
+    },
+    {
+      "name": "网络请求零失败",
+      "passed": true,
+      "detail": ""
+    }
+  ],
+  "errors": [],
+  "badResponses": [],
+  "metrics": {
+    "width": 1440,
+    "viewport": 1440,
+    "resources": 4
+  },
+  "fpsSwiftShader": 9
+}

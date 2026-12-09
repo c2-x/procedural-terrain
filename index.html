@@ -1,0 +1,145 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <meta name="description" content="TERRA：基于种子化 Perlin 噪声、分形高度场与 Phong 光照的可漫游程序化地形。">
+  <meta name="theme-color" content="#14201f">
+  <link rel="icon" type="image/svg+xml" href="./favicon.svg">
+  <title>TERRA · 程序化地形</title>
+</head>
+<body>
+  <main id="app">
+    <div id="viewport" aria-label="可交互三维程序化地形">
+      <div class="scene-title">
+        <span class="eyebrow">PROCEDURAL FIELD ATLAS</span>
+        <h1>山河，从一枚种子开始。</h1>
+        <p>分形噪声塑造地貌，光线揭示每一寸坡度。</p>
+      </div>
+      <div class="view-presets" aria-label="视角预设">
+        <button type="button" data-preset="overview" class="active">群峰全景</button>
+        <button type="button" data-preset="valley">谷底漫游</button>
+        <button type="button" data-preset="coast">海岸观察</button>
+      </div>
+      <div class="crosshair" aria-hidden="true"></div>
+      <div id="lock-hint" class="lock-hint">拖动画面环视 · 点击“进入漫游”锁定鼠标</div>
+      <div class="color-legend" aria-label="地形颜色图例">
+        <span><i class="sand"></i>湖岸</span>
+        <span><i class="grass"></i>草甸</span>
+        <span><i class="rock"></i>岩壁</span>
+        <span><i class="snow"></i>雪线</span>
+      </div>
+    </div>
+
+    <header class="topbar">
+      <a class="brand" href="./" aria-label="TERRA 首页">
+        <svg viewBox="0 0 40 40" aria-hidden="true"><path d="M3 30 13 12l6 10 6-15 12 23H3Z"/><path d="m8 30 8-8 5 5 6-9 7 12"/></svg>
+        <span><b>TERRA</b><small>程序化地形实验场</small></span>
+      </a>
+      <div class="top-status"><i></i><span id="seed-status">SEED 2406100305</span><span class="divider">/</span><span>WEBGL 2.0</span></div>
+      <nav class="top-actions" aria-label="项目操作">
+        <button id="panel-toggle" class="text-button panel-toggle" type="button" aria-expanded="false" aria-controls="control-panel">参数</button>
+        <button id="capture-button" class="text-button" type="button">保存画面</button>
+        <button id="help-button" class="round-button" type="button" aria-label="打开操作帮助">?</button>
+      </nav>
+    </header>
+
+    <aside id="control-panel" class="control-panel" aria-label="地形参数面板">
+      <div class="panel-heading">
+        <div><span class="eyebrow">FIELD CONTROLS</span><h2>地形控制台</h2></div>
+        <button id="panel-close" class="round-button panel-close" type="button" aria-label="关闭参数面板">×</button>
+      </div>
+      <div class="tabs" role="tablist" aria-label="参数分类">
+        <button id="tab-terrain" class="active" type="button" role="tab" aria-selected="true" aria-controls="panel-terrain" data-tab="terrain">地形</button>
+        <button id="tab-environment" type="button" role="tab" aria-selected="false" aria-controls="panel-environment" data-tab="environment">环境</button>
+        <button id="tab-navigation" type="button" role="tab" aria-selected="false" aria-controls="panel-navigation" data-tab="navigation">漫游</button>
+      </div>
+      <div class="panel-scroll">
+        <section id="panel-terrain" class="tab-panel active" role="tabpanel" aria-labelledby="tab-terrain">
+          <div class="section-intro"><span>01 / GENERATION</span><p>同一组参数始终生成完全相同的地形。</p></div>
+          <label class="seed-label" for="seed">随机种子</label>
+          <div class="seed-row">
+            <input id="seed" type="number" min="0" max="4294967295" step="1" value="2406100305" inputmode="numeric">
+            <button id="random-seed" class="icon-text-button" type="button" aria-label="随机更换种子">
+              <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M17 3h4v4M3 17l5-5 4 4 9-9M17 21h4v-4M15 15l6 6M3 7l3-3 4 4"/></svg>换一枚
+            </button>
+          </div>
+          <div class="control-group"><label for="resolution">网格精度 <output id="resolution-output">192 × 192</output></label><select id="resolution"><option value="96">96 × 96 · 流畅</option><option value="128">128 × 128 · 均衡</option><option value="192" selected>192 × 192 · 精细</option><option value="256">256 × 256 · 极高</option></select></div>
+          <div class="control-group"><label for="amplitude">山体起伏 <output id="amplitude-output">42 m</output></label><input id="amplitude" type="range" min="12" max="58" step="1" value="42"></div>
+          <div class="control-group"><label for="noise-scale">地貌尺度 <output id="noise-scale-output">92</output></label><input id="noise-scale" type="range" min="48" max="150" step="1" value="92"></div>
+          <div class="control-group"><label for="octaves">分形层数 <output id="octaves-output">6 octaves</output></label><input id="octaves" type="range" min="3" max="8" step="1" value="6"></div>
+          <button id="regenerate" class="primary-button" type="button">重新生成地形 <span>↗</span></button>
+          <div class="separator"></div>
+          <div class="section-intro"><span>02 / SURFACE</span><p>高度决定生态带，坡度决定裸岩与积雪。</p></div>
+          <div class="control-group"><label for="snow-line">雪线高度 <output id="snow-line-output">22 m</output></label><input id="snow-line" type="range" min="12" max="44" step="1" value="22"></div>
+          <label class="switch-row"><span><b>线框诊断</b><small>检查网格拓扑与三角形密度</small></span><input id="wireframe" type="checkbox"><i aria-hidden="true"></i></label>
+          <div class="algorithm-note"><b>fBm + Ridged Multifractal</b><p>6 层倍频噪声叠加，定义域扭曲减少重复感；顶点法线由高度场中心差分求得。</p></div>
+        </section>
+
+        <section id="panel-environment" class="tab-panel" role="tabpanel" aria-labelledby="tab-environment" hidden>
+          <div class="section-intro"><span>03 / ATMOSPHERE</span><p>太阳方向、天空、光照与雾共享同一时间状态。</p></div>
+          <div class="time-readout"><span>当地时间</span><strong id="time-display">09:30</strong></div>
+          <div class="control-group"><label for="day-time">昼夜时刻 <output id="day-time-output">9.5 h</output></label><input id="day-time" type="range" min="0" max="24" step="0.1" value="9.5"></div>
+          <label class="switch-row"><span><b>昼夜循环</b><small>约 5 分钟完成一次循环</small></span><input id="day-cycle" type="checkbox" checked><i aria-hidden="true"></i></label>
+          <div class="control-group"><label for="fog-density">雾效距离 <output id="fog-density-output">420 m</output></label><input id="fog-density" type="range" min="180" max="700" step="10" value="420"></div>
+          <div class="separator"></div>
+          <div class="section-intro"><span>04 / WATER</span><p>三层正弦波驱动水面，屏幕空间导数重建法线。</p></div>
+          <div class="control-group"><label for="sea-level">水面高度 <output id="sea-level-output">0 m</output></label><input id="sea-level" type="range" min="-8" max="10" step="0.5" value="0"></div>
+          <div class="control-group"><label for="wave-strength">波纹强度 <output id="wave-strength-output">0.8</output></label><input id="wave-strength" type="range" min="0" max="2" step="0.1" value="0.8"></div>
+          <label class="switch-row"><span><b>显示水面</b><small>透明混合 · Fresnel · 太阳高光</small></span><input id="water-enabled" type="checkbox" checked><i aria-hidden="true"></i></label>
+        </section>
+
+        <section id="panel-navigation" class="tab-panel" role="tabpanel" aria-labelledby="tab-navigation" hidden>
+          <div class="section-intro"><span>05 / EXPLORATION</span><p>自由飞行，同时保持相机始终在地形上方。</p></div>
+          <button id="lock-button" class="primary-button" type="button">进入漫游 <span>F</span></button>
+          <div class="key-map">
+            <div><span><kbd>W</kbd><kbd>A</kbd><kbd>S</kbd><kbd>D</kbd></span><b>前后左右移动</b></div>
+            <div><span><kbd>Q</kbd><kbd>E</kbd></span><b>下降 / 上升</b></div>
+            <div><span><kbd>Shift</kbd></span><b>三倍加速</b></div>
+            <div><span><kbd>鼠标</kbd></span><b>拖动或锁定后环视</b></div>
+            <div><span><kbd>R</kbd></span><b>返回群峰全景</b></div>
+          </div>
+          <div class="control-group"><label for="fly-speed">飞行速度 <output id="fly-speed-output">22 m/s</output></label><input id="fly-speed" type="range" min="4" max="60" step="1" value="22"></div>
+          <p class="panel-note">滚轮也可调整速度。按 Esc 释放鼠标；未锁定鼠标时，可直接在画面上拖动环视。</p>
+          <div class="separator"></div>
+          <button id="reset-view" class="secondary-button" type="button">重置相机与飞行速度</button>
+        </section>
+      </div>
+      <footer class="panel-footer"><span><i></i>高度场已就绪</span><button id="restore-defaults" type="button">恢复默认参数</button></footer>
+    </aside>
+
+    <footer class="telemetry">
+      <span><b id="fps">60</b> FPS</span><span><b id="triangle-count">0</b> TRIANGLES</span><span>X <b id="coord-x">0.0</b></span><span>Y <b id="coord-y">0.0</b></span><span>Z <b id="coord-z">0.0</b></span>
+    </footer>
+
+    <div class="mobile-flight" aria-label="触屏飞行控制">
+      <button type="button" data-key="KeyW" aria-label="向前">↑</button>
+      <button type="button" data-key="KeyA" aria-label="向左">←</button>
+      <button type="button" data-key="KeyS" aria-label="向后">↓</button>
+      <button type="button" data-key="KeyD" aria-label="向右">→</button>
+      <button type="button" data-key="KeyE" aria-label="上升">＋</button>
+    </div>
+
+    <div id="loading" class="loading" role="status">
+      <div class="contour-mark" aria-hidden="true"><i></i><i></i><i></i></div>
+      <b>正在塑造山河</b><span>GENERATING HEIGHTFIELD</span>
+    </div>
+    <div id="toast" class="toast" role="status" aria-live="polite"></div>
+  </main>
+
+  <dialog id="help-dialog">
+    <button id="help-close" class="round-button dialog-close" type="button" aria-label="关闭帮助">×</button>
+    <span class="eyebrow">FIELD GUIDE / CH10</span>
+    <h2>如何阅读这片地形</h2>
+    <p>这不是一张静态模型。每个顶点的高度都由当前种子和分形噪声实时计算，颜色、法线与光照再从高度场派生。</p>
+    <div class="help-grid">
+      <section><b>生成</b><p>修改种子或分形层数，点击“重新生成地形”。同一种子可以精确复现。</p></section>
+      <section><b>观察</b><p>开启线框查看网格；调节雪线，观察高度与坡度如何共同决定材质。</p></section>
+      <section><b>漫游</b><p>WASD 移动，Q/E 升降，Shift 加速。按 F 锁定鼠标，Esc 释放。</p></section>
+      <section><b>环境</b><p>拖动时间查看日夜变化；水面使用动画波纹、Fresnel 反射近似和镜面高光。</p></section>
+    </div>
+    <div class="formula"><span>HEIGHT FIELD</span><code>h(x,z) = Σ aᵢ · noise(2ⁱx, 2ⁱz)</code><small>对应教材 Ch10：程序化方法、噪声与分形</small></div>
+  </dialog>
+  <script type="module" src="./src/main.js"></script>
+</body>
+</html>
