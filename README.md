@@ -132,11 +132,11 @@ app/
 
 | 群峰全景 | 线框拓扑 |
 |---|---|
-| ![群峰全景](screenshots/01-overview.png) | ![线框拓扑](screenshots/02-wireframe.png) |
+| ![群峰全景](https://c2-x.github.io/procedural-terrain/screenshots/01-overview.png) | ![线框拓扑](https://c2-x.github.io/procedural-terrain/screenshots/02-wireframe.png) |
 
 | 午夜光照 | 移动端参数面板 |
 |---|---|
-| ![午夜光照](screenshots/03-night.png) | ![移动端参数面板](screenshots/04-mobile.png) |
+| ![午夜光照](https://c2-x.github.io/procedural-terrain/screenshots/03-night.png) | ![移动端参数面板](https://c2-x.github.io/procedural-terrain/screenshots/04-mobile.png) |
 
 已在 Microsoft Edge / Chromium 的真实 WebGL 2.0 环境完成生产构建验收：默认网格数量、种子 42 精确复现、种子 43 改变高度、线框、水面开关、午夜状态、W 键移动、离地碰撞、R 重置、帮助窗口、PNG 导出、桌面和 390 px 移动布局均通过；控制台错误 0，失败请求 / 404 为 0。无头 SwiftShader 软件渲染仅用于正确性验收，其帧率不代表真实 GPU 性能。
 
